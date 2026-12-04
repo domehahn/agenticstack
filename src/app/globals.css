@@ -181,6 +181,20 @@
     line-height: 1.7;
   }
 
+  /* Shiki emits dual-theme colours only as CSS variables; apply them. */
+  .prose-article [data-rehype-pretty-code-figure] pre,
+  .prose-article [data-rehype-pretty-code-figure] code {
+    color: var(--foreground);
+  }
+
+  .prose-article [data-rehype-pretty-code-figure] code span[style] {
+    color: var(--shiki-light);
+  }
+
+  .dark .prose-article [data-rehype-pretty-code-figure] code span[style] {
+    color: var(--shiki-dark);
+  }
+
   .prose-article [data-rehype-pretty-code-title] {
     font-family: var(--font-mono);
     font-size: 0.8em;
@@ -192,7 +206,9 @@
     background: var(--surface);
   }
 
-  .prose-article [data-rehype-pretty-code-title] + pre {
+  .prose-article [data-rehype-pretty-code-title] + pre,
+  .prose-article [data-rehype-pretty-code-title] + div > pre {
+    margin-top: 0;
     border-radius: 0 0 0.5rem 0.5rem;
   }
 
