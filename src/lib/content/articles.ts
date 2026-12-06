@@ -204,17 +204,47 @@ export function getSeriesTitle(seriesSlug: string): string | undefined {
   return getSeriesArticles(seriesSlug)[0]?.series?.title;
 }
 
-export function getAllSeriesSummaries(): {
+export type SeriesSummary = {
   slug: string;
   title: string;
   count: number;
-}[] {
+  /** Newest publication date among the parts (ISO string). */
+  latestDate: string;
+  /** Description of the first part, used as the series teaser. */
+  description: string;
+  /** Titles of the parts in reading order. */
+  parts: { slug: string; title: string }[];
+};
+
+/** All series, newest first (by the most recent part). */
+export function getAllSeriesSummaries(): SeriesSummary[] {
   return getAllSeriesSlugs()
     .map((slug) => {
       const articles = getSeriesArticles(slug);
-      return { slug, title: articles[0]?.series?.title ?? slug, count: articles.length };
+      return {
+        slug,
+        title: articles[0]?.series?.title ?? slug,
+        count: articles.length,
+        latestDate: articles.reduce(
+          (max, a) => (a.date > max ? a.date : max),
+          "",
+        ),
+        description: articles[0]?.description ?? "",
+        parts: articles.map((a) => ({ slug: a.slug, title: a.title })),
+      };
     })
-    .filter((s) => s.count > 0);
+    .filter((s) => s.count > 0)
+    .sort((a, b) => {
+      if (a.latestDate !== b.latestDate) {
+        return a.latestDate < b.latestDate ? 1 : -1;
+      }
+      // Same day: the larger series first.
+      return b.count - a.count;
+    });
+}
+
+export function getLatestSeries(): SeriesSummary | undefined {
+  return getAllSeriesSummaries()[0];
 }
 
 export const BLOG_PAGE_SIZE = 20;
