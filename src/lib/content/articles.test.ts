@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  compareArticles,
   getAllArticles,
   getAllTags,
   getArticleBySlug,
@@ -19,6 +20,28 @@ describe("getAllArticles", () => {
     for (let i = 1; i < articles.length; i++) {
       expect(articles[i - 1].date >= articles[i].date).toBe(true);
     }
+  });
+});
+
+describe("compareArticles", () => {
+  const series = (order: number) => ({ slug: "s", title: "S", order });
+
+  it("puts newer articles first", () => {
+    const older = { date: "2026-12-01", title: "A" };
+    const newer = { date: "2026-12-24", title: "B" };
+    expect([older, newer].sort(compareArticles)[0]).toBe(newer);
+  });
+
+  it("orders same-day parts of a series by their series order", () => {
+    const part4 = { date: "2026-12-24", title: "A", series: series(4) };
+    const part1 = { date: "2026-12-24", title: "Z", series: series(1) };
+    expect([part4, part1].sort(compareArticles)).toEqual([part1, part4]);
+  });
+
+  it("orders other same-day articles by title", () => {
+    const b = { date: "2026-12-24", title: "Beta" };
+    const a = { date: "2026-12-24", title: "Alpha" };
+    expect([b, a].sort(compareArticles)).toEqual([a, b]);
   });
 });
 
