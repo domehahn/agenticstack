@@ -63,10 +63,25 @@ function readArticles(): Article[] {
     return article;
   });
 
-  articles.sort((a, b) => (a.date < b.date ? 1 : -1));
+  articles.sort(compareArticles);
 
   cache = articles;
   return articles;
+}
+
+/**
+ * Newest first. Articles published on the same day keep a stable order:
+ * parts of one series in reading order, everything else alphabetically.
+ */
+export function compareArticles(
+  a: Pick<Article, "date" | "title" | "series">,
+  b: Pick<Article, "date" | "title" | "series">,
+): number {
+  if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+  if (a.series && b.series && a.series.slug === b.series.slug) {
+    return a.series.order - b.series.order;
+  }
+  return a.title.localeCompare(b.title);
 }
 
 function toSummary(article: Article): ArticleSummary {
